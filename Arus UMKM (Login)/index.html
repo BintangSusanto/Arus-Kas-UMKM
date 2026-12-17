@@ -1,0 +1,162 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARUS UMKM - Login</title>
+
+    <!-- Google Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <header class="navbar">
+        <div class="logo">
+            <span class="logo-icon">A</span>
+            <span>ARUS<span class="logo-orange">UMKM</span></span>
+        </div>
+
+        <nav class="nav-menu">
+            <a href="#beranda">Beranda</a>
+            <a href="#tentang">Tentang</a>
+            <a href="#layanan">Layanan</a>
+            <a href="#login" class="nav-login">Masuk</a>
+        </nav>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="container" id="beranda">
+
+        <!-- LEFT CONTENT -->
+        <section class="hero" id="tentang">
+            <div class="badge">
+                <span>✦</span> Platform Digital UMKM
+            </div>
+
+            <h1>
+                Kembangkan Usahamu,
+                <span>Raih Peluang Baru.</span>
+            </h1>
+
+            <p>
+                Selamat datang di ARUS UMKM.
+                Ruang digital untuk membantu pelaku usaha
+                berkembang, terhubung, dan meraih peluang
+                bisnis yang lebih luas.
+            </p>
+
+            <div class="hero-features" id="layanan">
+                <div class="feature">
+                    <span class="feature-icon">↗</span>
+                    <div>
+                        <h4>Usaha Berkembang</h4>
+                        <small>Dorong pertumbuhan bisnis.</small>
+                    </div>
+                </div>
+
+                <div class="feature">
+                    <span class="feature-icon">◎</span>
+                    <div>
+                        <h4>Terhubung Digital</h4>
+                        <small>Bangun koneksi dan peluang.</small>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- LOGIN FORM -->
+        <section class="login-card" id="login">
+            <div class="login-heading">
+                <div class="login-symbol">A</div>
+                <h2>Selamat Datang!</h2>
+                <p>Masuk ke akun ARUS UMKM kamu.</p>
+            </div>
+
+            <form id="loginForm">
+
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input
+                        type="email"
+                        id="email"
+                        placeholder="Masukkan email kamu"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+
+                    <div class="password-wrapper">
+                        <input
+                            type="password"
+                            id="password"
+                            placeholder="Masukkan password"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            id="togglePassword"
+                            class="toggle-password"
+                        >
+                            Lihat
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-options">
+                    <label class="remember">
+                        <input type="checkbox" id="remember">
+                        Ingat saya
+                    </label>
+
+                    <a href="#" id="forgotPassword">
+                        Lupa password?
+                    </a>
+                </div>
+
+                <button type="submit" class="btn-login">
+                    Masuk Sekarang <span>→</span>
+                </button>
+
+                <div id="message" class="message"></div>
+
+                <div class="divider">
+                    <span>atau</span>
+                </div>
+
+                <p class="register">
+                    Belum memiliki akun?
+                    <a href="#" id="registerLink">Daftar sekarang</a>
+                </p>
+
+            </form>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div>
+            <strong>ARUS UMKM</strong>
+            <p>Mendorong UMKM tumbuh bersama teknologi.</p>
+        </div>
+
+        <p class="copyright">
+            © 2026 ARUS UMKM. All Rights Reserved.
+        </p>
+    </footer>
+
+    <!-- JAVASCRIPT -->
+    <script src="script.js"></script>
+
+</body>
+</html>
