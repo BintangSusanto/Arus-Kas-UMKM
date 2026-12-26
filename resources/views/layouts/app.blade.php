@@ -18,7 +18,10 @@
         }
 
         body {
-            background: var(--cream);
+            background:
+                radial-gradient(circle at 84% 12%, rgba(232, 179, 188, 0.42), transparent 22rem),
+                radial-gradient(circle at 52% 86%, rgba(54, 118, 75, 0.11), transparent 24rem),
+                linear-gradient(145deg, #fafaf2 0%, var(--cream) 100%);
             color: var(--gelap);
             font-family: 'Segoe UI', sans-serif;
         }
@@ -31,7 +34,12 @@
             bottom: 0;
             width: 250px;
             padding: 25px 18px;
-            background: var(--hijau);
+            background:
+                linear-gradient(180deg, rgba(54, 118, 75, 0.96), rgba(40, 92, 57, 0.92));
+            border-right: 1px solid rgba(255, 255, 255, 0.22);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            box-shadow: 16px 0 40px rgba(38, 58, 45, 0.08);
             color: white;
             display: flex;
             flex-direction: column;
@@ -179,6 +187,9 @@
             min-height: 100vh;
             display: flex;
             flex-direction: column;
+            background: rgba(245, 245, 234, 0.32);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
         }
 
         .topbar {
@@ -200,8 +211,10 @@
         .page-footer {
             padding: 18px 30px;
             color: var(--abu);
-            background: white;
-            border-top: 1px solid #e8e9df;
+            background: rgba(255, 255, 255, 0.58);
+            border-top: 1px solid rgba(255, 255, 255, 0.82);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
             font-size: 12px;
         }
 
@@ -342,7 +355,7 @@
     {{-- SIDEBAR MOBILE --}}
     <div class="offcanvas offcanvas-start text-white"
          tabindex="-1" id="mobileSidebar"
-         style="background:#36764B;width:270px">
+         style="background:rgba(54,118,75,.92);width:270px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-right:1px solid rgba(255,255,255,.22)">
 
         <div class="offcanvas-header">
             <div class="mobile-brand">
