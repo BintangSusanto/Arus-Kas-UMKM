@@ -14,6 +14,7 @@
 @section('content')
 
 @php
+    // Data berikut masih contoh tampilan.
     $pemasukan = 12400000;
     $pengeluaran = 3650000;
     $saldo = 8750000;
