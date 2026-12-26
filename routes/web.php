@@ -8,4 +8,4 @@ Route::get('/', function () {
 
 Route::get('/beranda', function () {
     return view('beranda');
-});
+})->name('ruangkas.beranda');
