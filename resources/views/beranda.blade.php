@@ -28,11 +28,34 @@
     ];
 @endphp
 
+@push('styles')
+<style>
+    .parallax-card {
+        transform-style: preserve-3d;
+        will-change: transform;
+        transition:
+            transform 180ms ease-out,
+            box-shadow 180ms ease-out;
+    }
+
+    .parallax-card:hover {
+        box-shadow: 0 18px 38px rgba(38, 58, 45, 0.12) !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .parallax-card {
+            transform: none !important;
+            transition: none;
+        }
+    }
+</style>
+@endpush
+
 {{-- RINGKASAN KEUANGAN --}}
 <div class="row g-3 mb-4">
 
     <div class="col-12 col-sm-6 col-xl-3">
-        <div class="card border-0 shadow-sm rounded-4 h-100">
+        <div class="card parallax-card border-0 shadow-sm rounded-4 h-100">
             <div class="card-body p-4">
                 <div class="d-flex justify-content-between align-items-center">
                     <span class="text-secondary small">Total Pemasukan</span>
@@ -49,7 +72,7 @@
     </div>
 
     <div class="col-12 col-sm-6 col-xl-3">
-        <div class="card border-0 shadow-sm rounded-4 h-100">
+        <div class="card parallax-card border-0 shadow-sm rounded-4 h-100">
             <div class="card-body p-4">
                 <div class="d-flex justify-content-between align-items-center">
                     <span class="text-secondary small">Total Pengeluaran</span>
@@ -66,7 +89,7 @@
     </div>
 
     <div class="col-12 col-sm-6 col-xl-3">
-        <div class="card border-0 shadow-sm rounded-4 h-100">
+        <div class="card parallax-card border-0 shadow-sm rounded-4 h-100">
             <div class="card-body p-4">
                 <div class="d-flex justify-content-between align-items-center">
                     <span class="text-secondary small">Arus Kas Bersih</span>
@@ -83,7 +106,7 @@
     </div>
 
     <div class="col-12 col-sm-6 col-xl-3">
-        <div class="card border-0 shadow-sm rounded-4 h-100">
+        <div class="card parallax-card border-0 shadow-sm rounded-4 h-100">
             <div class="card-body p-4">
                 <div class="d-flex justify-content-between align-items-center">
                     <span class="text-secondary small">Saldo Akhir</span>
@@ -105,7 +128,7 @@
 <div class="row g-3 mb-4">
 
     <div class="col-lg-8">
-        <div class="card border-0 shadow-sm rounded-4 h-100">
+        <div class="card parallax-card border-0 shadow-sm rounded-4 h-100">
             <div class="card-body p-4">
                 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
                     <div>
@@ -128,7 +151,7 @@
 
     {{-- TRAFFIC --}}
     <div class="col-lg-4">
-        <div class="card border-0 shadow-sm rounded-4 h-100">
+        <div class="card parallax-card border-0 shadow-sm rounded-4 h-100">
             <div class="card-body p-4">
                 <h5 class="fw-bold mb-1">Perkembangan Usaha</h5>
                 <small class="text-secondary">Ringkasan aktivitas bisnis</small>
@@ -157,7 +180,7 @@
 </div>
 
 {{-- TRANSAKSI TERBARU --}}
-<div class="card border-0 shadow-sm rounded-4">
+<div class="card parallax-card border-0 shadow-sm rounded-4">
     <div class="card-body p-4">
 
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
@@ -269,5 +292,22 @@
             }
         }
     });
+
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.querySelectorAll('.parallax-card').forEach(card => {
+            card.addEventListener('mousemove', event => {
+                const rect = card.getBoundingClientRect();
+                const x = (event.clientX - rect.left) / rect.width - 0.5;
+                const y = (event.clientY - rect.top) / rect.height - 0.5;
+
+                card.style.transform =
+                    `perspective(900px) rotateX(${y * -3}deg) rotateY(${x * 3}deg) translateY(-3px)`;
+            });
+
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = '';
+            });
+        });
+    }
 </script>
 @endpush
