@@ -14,17 +14,37 @@
 @section('content')
 
 @php
-    // Data berikut masih contoh tampilan.
-    $pemasukan = 12400000;
-    $pengeluaran = 3650000;
-    $saldo = 8750000;
-    $arusKas = $pemasukan - $pengeluaran;
-
+    // Data transaksi sementara.
+    // Bagian ini nantinya dapat dihubungkan dengan API History.
     $transaksi = [
-        ['nama' => 'Penjualan Produk', 'kategori' => 'Penjualan', 'tanggal' => '26 Des 2026', 'jumlah' => 1500000, 'jenis' => 'masuk'],
-        ['nama' => 'Pembelian Bahan', 'kategori' => 'Operasional', 'tanggal' => '25 Des 2026', 'jumlah' => 450000, 'jenis' => 'keluar'],
-        ['nama' => 'Penjualan Harian', 'kategori' => 'Penjualan', 'tanggal' => '24 Des 2026', 'jumlah' => 850000, 'jenis' => 'masuk'],
-        ['nama' => 'Biaya Kemasan', 'kategori' => 'Perlengkapan', 'tanggal' => '23 Des 2026', 'jumlah' => 200000, 'jenis' => 'keluar'],
+        [
+            'nama' => 'Penjualan Produk',
+            'kategori' => 'Penjualan',
+            'tanggal' => '26 Des 2026',
+            'jumlah' => 1500000,
+            'jenis' => 'masuk'
+        ],
+        [
+            'nama' => 'Pembelian Bahan',
+            'kategori' => 'Operasional',
+            'tanggal' => '25 Des 2026',
+            'jumlah' => 450000,
+            'jenis' => 'keluar'
+        ],
+        [
+            'nama' => 'Penjualan Harian',
+            'kategori' => 'Penjualan',
+            'tanggal' => '24 Des 2026',
+            'jumlah' => 850000,
+            'jenis' => 'masuk'
+        ],
+        [
+            'nama' => 'Biaya Kemasan',
+            'kategori' => 'Perlengkapan',
+            'tanggal' => '23 Des 2026',
+            'jumlah' => 200000,
+            'jenis' => 'keluar'
+        ],
     ];
 @endphp
 
@@ -54,6 +74,7 @@
 {{-- RINGKASAN KEUANGAN --}}
 <div class="row g-3 mb-4">
 
+    {{-- TOTAL PEMASUKAN --}}
     <div class="col-12 col-sm-6 col-xl-3">
         <div class="card parallax-card border-0 shadow-sm rounded-4 h-100">
             <div class="card-body p-4">
@@ -63,14 +84,17 @@
                         <i class="bi bi-arrow-down-left fs-5"></i>
                     </span>
                 </div>
-                <h4 class="fw-bold mt-3 mb-1">
-                    Rp{{ number_format($pemasukan, 0, ',', '.') }}
+
+                <h4 class="fw-bold mt-3 mb-1" id="totalPemasukan">
+                    Memuat...
                 </h4>
+
                 <small class="text-secondary">Periode berjalan</small>
             </div>
         </div>
     </div>
 
+    {{-- TOTAL PENGELUARAN --}}
     <div class="col-12 col-sm-6 col-xl-3">
         <div class="card parallax-card border-0 shadow-sm rounded-4 h-100">
             <div class="card-body p-4">
@@ -80,14 +104,17 @@
                         <i class="bi bi-arrow-up-right fs-5"></i>
                     </span>
                 </div>
-                <h4 class="fw-bold mt-3 mb-1">
-                    Rp{{ number_format($pengeluaran, 0, ',', '.') }}
+
+                <h4 class="fw-bold mt-3 mb-1" id="totalPengeluaran">
+                    Memuat...
                 </h4>
+
                 <small class="text-secondary">Periode berjalan</small>
             </div>
         </div>
     </div>
 
+    {{-- ARUS KAS BERSIH --}}
     <div class="col-12 col-sm-6 col-xl-3">
         <div class="card parallax-card border-0 shadow-sm rounded-4 h-100">
             <div class="card-body p-4">
@@ -97,14 +124,19 @@
                         <i class="bi bi-activity fs-5"></i>
                     </span>
                 </div>
-                <h4 class="fw-bold mt-3 mb-1">
-                    Rp{{ number_format($arusKas, 0, ',', '.') }}
+
+                <h4 class="fw-bold mt-3 mb-1" id="arusKasBersih">
+                    Memuat...
                 </h4>
-                <small class="text-success">Positif</small>
+
+                <small class="text-success" id="statusArusKas">
+                    Periode berjalan
+                </small>
             </div>
         </div>
     </div>
 
+    {{-- SALDO AKHIR --}}
     <div class="col-12 col-sm-6 col-xl-3">
         <div class="card parallax-card border-0 shadow-sm rounded-4 h-100">
             <div class="card-body p-4">
@@ -114,9 +146,11 @@
                         <i class="bi bi-wallet2 fs-5"></i>
                     </span>
                 </div>
-                <h4 class="fw-bold mt-3 mb-1">
-                    Rp{{ number_format($saldo, 0, ',', '.') }}
+
+                <h4 class="fw-bold mt-3 mb-1" id="saldoAkhir">
+                    Memuat...
                 </h4>
+
                 <small class="text-secondary">Saldo usaha saat ini</small>
             </div>
         </div>
@@ -241,30 +275,147 @@
 
 @push('scripts')
 <script>
-    const canvas = document.getElementById('grafikKas');
 
+// ==========================================
+// API REKAP KEUANGAN
+// ==========================================
+
+async function ambilRekap() {
+
+    const sekarang = new Date();
+
+    // Mengambil tanggal bulan berjalan
+    const tahun = sekarang.getFullYear();
+    const bulan = String(sekarang.getMonth() + 1).padStart(2, '0');
+    const hari = String(sekarang.getDate()).padStart(2, '0');
+
+    const startDate = `${tahun}-${bulan}-01`;
+    const endDate = `${tahun}-${bulan}-${hari}`;
+
+    // URL API
+    const url = `/api/rekap?start_date=${startDate}&end_date=${endDate}`;
+
+    try {
+
+        const response = await fetch(url, {
+            method: 'GET',
+            credentials: 'same-origin',
+            headers: {
+                'Accept': 'application/json'
+            }
+        });
+
+        if (!response.ok) {
+            throw new Error(`Gagal mengambil data API: ${response.status}`);
+        }
+
+        const hasil = await response.json();
+
+        const data = hasil.data;
+
+        // Format angka menjadi Rupiah
+        const rupiah = angka => {
+            return 'Rp' + Number(angka).toLocaleString('id-ID');
+        };
+
+        // Menampilkan data API pada kartu dashboard
+        document.getElementById('totalPemasukan').textContent =
+            rupiah(data.total_pemasukan);
+
+        document.getElementById('totalPengeluaran').textContent =
+            rupiah(data.total_pengeluaran);
+
+        document.getElementById('arusKasBersih').textContent =
+            rupiah(data.arus_kas_bersih);
+
+        document.getElementById('saldoAkhir').textContent =
+            rupiah(data.saldo_akhir);
+
+        // Status arus kas
+        const statusArusKas = document.getElementById('statusArusKas');
+
+        if (Number(data.arus_kas_bersih) >= 0) {
+            statusArusKas.textContent = 'Positif';
+            statusArusKas.className = 'text-success';
+        } else {
+            statusArusKas.textContent = 'Negatif';
+            statusArusKas.className = 'text-danger';
+        }
+
+    } catch (error) {
+
+        console.error('Kesalahan API Rekap:', error);
+
+        // Pesan jika API gagal dimuat
+        document.getElementById('totalPemasukan').textContent = 'Gagal memuat';
+        document.getElementById('totalPengeluaran').textContent = 'Gagal memuat';
+        document.getElementById('arusKasBersih').textContent = 'Gagal memuat';
+        document.getElementById('saldoAkhir').textContent = 'Gagal memuat';
+
+        document.getElementById('statusArusKas').textContent =
+            'Data tidak tersedia';
+    }
+}
+
+// Jalankan API ketika halaman selesai dimuat
+ambilRekap();
+
+
+// ==========================================
+// GRAFIK ARUS KAS
+// Data grafik masih contoh sementara.
+// ==========================================
+
+const canvas = document.getElementById('grafikKas');
+
+if (canvas) {
     new Chart(canvas, {
         type: 'bar',
+
         data: {
-            labels: ['Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'],
+            labels: [
+                'Juli',
+                'Agustus',
+                'September',
+                'Oktober',
+                'November',
+                'Desember'
+            ],
+
             datasets: [
                 {
                     label: 'Pemasukan',
-                    data: [7000000, 8500000, 9000000, 10500000, 11000000, 12400000],
+                    data: [
+                        7000000,
+                        8500000,
+                        9000000,
+                        10500000,
+                        11000000,
+                        12400000
+                    ],
                     backgroundColor: '#36764B',
                     borderRadius: 6
                 },
                 {
                     label: 'Pengeluaran',
-                    data: [4000000, 5000000, 4200000, 6000000, 4800000, 3650000],
+                    data: [
+                        4000000,
+                        5000000,
+                        4200000,
+                        6000000,
+                        4800000,
+                        3650000
+                    ],
                     backgroundColor: '#E8B3BC',
                     borderRadius: 6
                 }
             ]
         },
+
         options: {
             responsive: true,
             maintainAspectRatio: false,
+
             plugins: {
                 legend: {
                     position: 'bottom',
@@ -274,16 +425,20 @@
                     }
                 }
             },
+
             scales: {
                 y: {
                     beginAtZero: true,
+
                     ticks: {
                         callback: value => 'Rp' + (value / 1000000) + ' jt'
                     },
+
                     grid: {
                         color: '#eeeeea'
                     }
                 },
+
                 x: {
                     grid: {
                         display: false
@@ -292,22 +447,35 @@
             }
         }
     });
+}
 
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        document.querySelectorAll('.parallax-card').forEach(card => {
-            card.addEventListener('mousemove', event => {
-                const rect = card.getBoundingClientRect();
-                const x = (event.clientX - rect.left) / rect.width - 0.5;
-                const y = (event.clientY - rect.top) / rect.height - 0.5;
 
-                card.style.transform =
-                    `perspective(900px) rotateX(${y * -3}deg) rotateY(${x * 3}deg) translateY(-3px)`;
-            });
+// ==========================================
+// EFEK PARALLAX CARD
+// ==========================================
 
-            card.addEventListener('mouseleave', () => {
-                card.style.transform = '';
-            });
+if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+
+    document.querySelectorAll('.parallax-card').forEach(card => {
+
+        card.addEventListener('mousemove', event => {
+
+            const rect = card.getBoundingClientRect();
+
+            const x = (event.clientX - rect.left) / rect.width - 0.5;
+            const y = (event.clientY - rect.top) / rect.height - 0.5;
+
+            card.style.transform =
+                `perspective(900px) rotateX(${y * -3}deg) rotateY(${x * 3}deg) translateY(-3px)`;
         });
-    }
+
+        card.addEventListener('mouseleave', () => {
+            card.style.transform = '';
+        });
+
+    });
+
+}
+
 </script>
 @endpush
