@@ -275,6 +275,30 @@
 
 @push('scripts')
 <script>
+function formatRupiah(angka) {
+    return 'Rp' + Number(angka || 0).toLocaleString('id-ID', {
+        maximumFractionDigits: 0
+    });
+}
+
+
+// ==========================================
+// PERIODE BERJALAN
+// ==========================================
+
+function getPeriodeBerjalan() {
+    const sekarang = new Date();
+
+    const tahun = sekarang.getFullYear();
+    const bulan = String(sekarang.getMonth() + 1).padStart(2, '0');
+    const hari = String(sekarang.getDate()).padStart(2, '0');
+
+    return {
+        start_date: `${tahun}-${bulan}-01`,
+        end_date: `${tahun}-${bulan}-${hari}`
+    };
+}
+
 
 // ==========================================
 // API REKAP KEUANGAN
@@ -282,71 +306,46 @@
 
 async function ambilRekap() {
 
-    const sekarang = new Date();
-
-    // Mengambil tanggal bulan berjalan
-    const tahun = sekarang.getFullYear();
-    const bulan = String(sekarang.getMonth() + 1).padStart(2, '0');
-    const hari = String(sekarang.getDate()).padStart(2, '0');
-
-    const startDate = `${tahun}-${bulan}-01`;
-    const endDate = `${tahun}-${bulan}-${hari}`;
-
-    // URL API
-    const url = `/api/rekap?start_date=${startDate}&end_date=${endDate}`;
-
     try {
+        const periode = getPeriodeBerjalan();
 
-        const response = await fetch(url, {
-            method: 'GET',
-            credentials: 'same-origin',
+        const response = await axios.get('/api/rekap', {
+            params: periode,
             headers: {
                 'Accept': 'application/json'
             }
         });
 
-        if (!response.ok) {
-            throw new Error(`Gagal mengambil data API: ${response.status}`);
-        }
+        const data = response.data.data;
 
-        const hasil = await response.json();
-
-        const data = hasil.data;
-
-        // Format angka menjadi Rupiah
-        const rupiah = angka => {
-            return 'Rp' + Number(angka).toLocaleString('id-ID');
-        };
-
-        // Menampilkan data API pada kartu dashboard
+        // Menampilkan ringkasan keuangan
         document.getElementById('totalPemasukan').textContent =
-            rupiah(data.total_pemasukan);
+            formatRupiah(data.total_pemasukan);
 
         document.getElementById('totalPengeluaran').textContent =
-            rupiah(data.total_pengeluaran);
+            formatRupiah(data.total_pengeluaran);
 
         document.getElementById('arusKasBersih').textContent =
-            rupiah(data.arus_kas_bersih);
+            formatRupiah(data.arus_kas_bersih);
 
         document.getElementById('saldoAkhir').textContent =
-            rupiah(data.saldo_akhir);
+            formatRupiah(data.saldo_akhir);
 
         // Status arus kas
-        const statusArusKas = document.getElementById('statusArusKas');
+        const status = document.getElementById('statusArusKas');
 
         if (Number(data.arus_kas_bersih) >= 0) {
-            statusArusKas.textContent = 'Positif';
-            statusArusKas.className = 'text-success';
+            status.textContent = 'Positif';
+            status.className = 'text-success';
         } else {
-            statusArusKas.textContent = 'Negatif';
-            statusArusKas.className = 'text-danger';
+            status.textContent = 'Negatif';
+            status.className = 'text-danger';
         }
 
     } catch (error) {
 
         console.error('Kesalahan API Rekap:', error);
 
-        // Pesan jika API gagal dimuat
         document.getElementById('totalPemasukan').textContent = 'Gagal memuat';
         document.getElementById('totalPengeluaran').textContent = 'Gagal memuat';
         document.getElementById('arusKasBersih').textContent = 'Gagal memuat';
@@ -357,97 +356,172 @@ async function ambilRekap() {
     }
 }
 
-// Jalankan API ketika halaman selesai dimuat
-ambilRekap();
-
 
 // ==========================================
-// GRAFIK ARUS KAS
-// Data grafik masih contoh sementara.
+// API GRAFIK ARUS KAS
 // ==========================================
 
-const canvas = document.getElementById('grafikKas');
+async function ambilGrafikKas() {
 
-if (canvas) {
-    new Chart(canvas, {
-        type: 'bar',
+    const canvas = document.getElementById('grafikKas');
 
-        data: {
-            labels: [
-                'Juli',
-                'Agustus',
-                'September',
-                'Oktober',
-                'November',
-                'Desember'
-            ],
+    if (!canvas) return;
 
-            datasets: [
-                {
-                    label: 'Pemasukan',
-                    data: [
-                        7000000,
-                        8500000,
-                        9000000,
-                        10500000,
-                        11000000,
-                        12400000
-                    ],
-                    backgroundColor: '#36764B',
-                    borderRadius: 6
-                },
-                {
-                    label: 'Pengeluaran',
-                    data: [
-                        4000000,
-                        5000000,
-                        4200000,
-                        6000000,
-                        4800000,
-                        3650000
-                    ],
-                    backgroundColor: '#E8B3BC',
-                    borderRadius: 6
-                }
-            ]
-        },
+    try {
+        const sekarang = new Date();
 
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
+        // Enam bulan terakhir, termasuk bulan berjalan
+        const akhir = new Date(
+            sekarang.getFullYear(),
+            sekarang.getMonth(),
+            1
+        );
 
-            plugins: {
-                legend: {
-                    position: 'bottom',
-                    labels: {
-                        usePointStyle: true,
-                        padding: 20
+        const awal = new Date(
+            sekarang.getFullYear(),
+            sekarang.getMonth() - 5,
+            1
+        );
+
+        const formatTanggal = tanggal => {
+            const tahun = tanggal.getFullYear();
+            const bulan = String(tanggal.getMonth() + 1).padStart(2, '0');
+
+            return `${tahun}-${bulan}`;
+        };
+
+        const response = await axios.get('/api/rekap/tren', {
+            params: {
+                start_date: `${formatTanggal(awal)}-01`,
+                end_date: `${sekarang.getFullYear()}-${String(sekarang.getMonth() + 1).padStart(2, '0')}-${String(sekarang.getDate()).padStart(2, '0')}`,
+                group_by: 'month'
+            },
+            headers: {
+                'Accept': 'application/json'
+            }
+        });
+
+        const data = response.data.data;
+
+        // Membuat enam label bulan
+        const labels = [];
+        const pemasukan = [];
+        const pengeluaran = [];
+
+        const namaBulan = [
+            'Januari', 'Februari', 'Maret',
+            'April', 'Mei', 'Juni',
+            'Juli', 'Agustus', 'September',
+            'Oktober', 'November', 'Desember'
+        ];
+
+        for (let i = 0; i < 6; i++) {
+            const tanggal = new Date(
+                awal.getFullYear(),
+                awal.getMonth() + i,
+                1
+            );
+
+            const periode = formatTanggal(tanggal);
+
+            labels.push(namaBulan[tanggal.getMonth()]);
+
+            const ditemukan = data.find(
+                item => item.periode === periode
+            );
+
+            pemasukan.push(
+                ditemukan ? Number(ditemukan.total_pemasukan) : 0
+            );
+
+            pengeluaran.push(
+                ditemukan ? Number(ditemukan.total_pengeluaran) : 0
+            );
+        }
+
+        // Membuat grafik
+        new Chart(canvas, {
+            type: 'bar',
+
+            data: {
+                labels: labels,
+
+                datasets: [
+                    {
+                        label: 'Pemasukan',
+                        data: pemasukan,
+                        backgroundColor: '#36764B',
+                        borderRadius: 6
+                    },
+                    {
+                        label: 'Pengeluaran',
+                        data: pengeluaran,
+                        backgroundColor: '#E8B3BC',
+                        borderRadius: 6
                     }
-                }
+                ]
             },
 
-            scales: {
-                y: {
-                    beginAtZero: true,
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
 
-                    ticks: {
-                        callback: value => 'Rp' + (value / 1000000) + ' jt'
-                    },
-
-                    grid: {
-                        color: '#eeeeea'
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            usePointStyle: true,
+                            padding: 20
+                        }
                     }
                 },
 
-                x: {
-                    grid: {
-                        display: false
+                scales: {
+                    y: {
+                        beginAtZero: true,
+
+                        ticks: {
+                            callback: value =>
+                                'Rp' + (value / 1000000) + ' jt'
+                        },
+
+                        grid: {
+                            color: '#eeeeea'
+                        }
+                    },
+
+                    x: {
+                        grid: {
+                            display: false
+                        }
                     }
                 }
             }
-        }
-    });
+        });
+
+    } catch (error) {
+
+        console.error('Kesalahan API Grafik:', error);
+
+        const container = canvas.parentElement;
+
+        container.innerHTML = `
+            <div class="d-flex align-items-center justify-content-center h-100">
+                <p class="text-secondary small">
+                    Grafik belum dapat dimuat.
+                </p>
+            </div>
+        `;
+    }
 }
+
+
+// ==========================================
+// JALANKAN API
+// ==========================================
+
+ambilRekap();
+ambilGrafikKas();
 
 
 // ==========================================
