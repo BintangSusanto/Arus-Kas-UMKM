@@ -1,0 +1,47 @@
+{
+    "folders": [
+        {
+            "name": "01 - Halaman Website",
+            "path": "resources/views"
+        },
+        {
+            "name": "02 - Desain dan Aset",
+            "path": "public"
+        },
+        {
+            "name": "03 - Logika Sistem",
+            "path": "app/Http/Controllers"
+        },
+        {
+            "name": "04 - Model Data",
+            "path": "app/Models"
+        },
+        {
+            "name": "05 - Hak Akses",
+            "path": "app/Http/Middleware"
+        },
+        {
+            "name": "06 - Database dan Seeder",
+            "path": "database"
+        },
+        {
+            "name": "07 - Rute Website dan API",
+            "path": "routes"
+        },
+        {
+            "name": "08 - Pengujian Sistem",
+            "path": "tests/Feature"
+        },
+        {
+            "name": "09 - Proyek Laravel Lengkap",
+            "path": "."
+        }
+    ],
+    "settings": {
+        "files.exclude": {
+            "**/vendor": true,
+            "**/node_modules": true,
+            "**/.git": true
+        }
+    }
+}
