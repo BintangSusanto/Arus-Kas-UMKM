@@ -13,3 +13,7 @@ Route::get('/beranda', function () {
 Route::get('/history', function () {
     return view('history');
 })->name('history');
+
+Route::get('/traffic', function () {
+    return view('traffic');
+})->name('traffic');
